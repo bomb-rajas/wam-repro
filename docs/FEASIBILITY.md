@@ -20,11 +20,11 @@ In the real runs latents are precomputed once per dataset, so training touches o
 
 | train episodes | V-CO (with video loss) | V-NO (action loss only) |
 |---|---|---|
-| 10 | 0.3953 ± 0.0214 | 0.3532 ± 0.0161 |
-| 40 | 0.2563 ± 0.0048 | 0.2368 ± 0.0078 |
+| 10 | 0.3835 ± 0.0325 | 0.3591 ± 0.0098 |
+| 40 | 0.2492 ± 0.0060 | 0.2372 ± 0.0116 |
 | 165 (all) | 0.1531 ± 0.0039 | 0.1538 ± 0.0070 |
 
-The held-out episodes are identical at every point and action targets use full-train normalisation statistics; the latent inputs are z-scored with the statistics of the kept train episodes, so their scale differs slightly with N, a known caveat (the subsample is taken after the split). Error falls with data at every point and has not flattened at 165 episodes. A log-log fit through the two end points gives an exponent of about -0.34 (V-CO) and -0.30 (V-NO). EXTRAPOLATION from three points: under that exponent, halving the error from 0.153 would need roughly 7-8x more episodes (about 1,200), and the fit is not evidence the trend continues. At 10 and 40 episodes the video loss did not help; it was worse than action-only at 10 episodes (gap larger than the pooled std). Both models are small and the encoder is random, so this says little about large pretrained models.
+The held-out episodes are identical at every point and action targets and latent inputs both use full-train normalisation statistics (the subsample is taken after the split). Error falls with data at every point and has not flattened at 165 episodes. A log-log fit through the two end points gives an exponent of about -0.33 (V-CO) and -0.30 (V-NO). EXTRAPOLATION from three points: under that exponent, halving the error from 0.153 would need roughly 8x more episodes (about 1,400), and the fit is not evidence the trend continues. At 10 and 40 episodes the video loss did not help; it was worse than action-only at 10 and 40 episodes (gap 0.024 vs pooled std 0.024 at 10, borderline; 0.012 vs 0.009 at 40). Both models are small and the encoder is random, so this says little about large pretrained models.
 
 A model-size curve was not run (not enough value at this scale; listed as untested).
 
@@ -34,7 +34,7 @@ The paper (arXiv:2603.16666) uses a ~6B-parameter backbone and states 8 GPUs (LI
 
 ## 4. Recommendation
 
-- **Defer** investing in this small-scale design as a way to settle the video co-training question. At this scale the ingredient ablation shows no reliable action benefit on 2 of 3 datasets (pre-registered rule: Claim A fails to reproduce), and the effect is negative at 10 episodes.
+- **Defer** investing in this small-scale design as a way to settle the video co-training question. At this scale the ingredient ablation shows no reliable action benefit on 2 of 3 datasets (pre-registered rule: Claim A fails to reproduce), and the effect is negative (borderline) at 10 episodes.
 - **Invest** the next test where the claim has a chance: start both arms from a video-pretrained backbone (as the paper does), which needs GPU time, and report on a closed-loop simulator, not offline action MSE.
 - Cheap next tests on this machine: a frozen pretrained encoder instead of a random one; longer horizon; a goal that is not the oracle future latent (our selector uses the oracle, so its result is an upper bound on a real goal proxy).
 - Evidence this rests on: `results/SUMMARY.md`, 30 manifests. Offline action MSE is not closed-loop success.

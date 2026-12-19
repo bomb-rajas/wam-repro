@@ -22,8 +22,8 @@ Manifests read: 30. Mean ± sample std (ddof=1) over seeds.
 
 | train_episodes | episodes used | V-CO | V-NO |
 |---|---|---|---|
-| 10 | 10 | 0.3953 ± 0.0214 | 0.3532 ± 0.0161 |
-| 40 | 40 | 0.2563 ± 0.00479 | 0.2368 ± 0.00779 |
+| 10 | 10 | 0.3835 ± 0.0325 | 0.3591 ± 0.00984 |
+| 40 | 40 | 0.2492 ± 0.00603 | 0.2372 ± 0.0116 |
 | all | 165 | 0.1531 ± 0.00389 | 0.1538 ± 0.00702 |
 
 ## Per tag and dataset: all metrics
@@ -65,21 +65,21 @@ Manifests read: 30. Mean ± sample std (ddof=1) over seeds.
 
 | metric | V-CO (seeds [0, 1, 2]) | V-NO (seeds [0, 1, 2]) |
 |---|---|---|
-| latent_mse_model | 0.6984 ± 0.0177 | 0.6668 ± 0.0323 |
-| latent_mse_copy | 0.5177 ± 0 | 0.5177 ± 0 |
-| action_mse_direct | 0.3953 ± 0.0214 | 0.3532 ± 0.0161 |
-| action_mse_selected | 0.5912 ± 0.0208 | 0.5936 ± 0.0186 |
-| action_mse_oracle | 0.3377 ± 0.0177 | 0.3027 ± 0.0132 |
-| action_mse_random | 0.572 ± 0.0219 | 0.5299 ± 0.016 |
+| latent_mse_model | 0.6678 ± 0.00664 | 0.6441 ± 0.0299 |
+| latent_mse_copy | 0.4986 ± 0 | 0.4986 ± 0 |
+| action_mse_direct | 0.3835 ± 0.0325 | 0.3591 ± 0.00984 |
+| action_mse_selected | 0.5799 ± 0.0313 | 0.5985 ± 0.0134 |
+| action_mse_oracle | 0.3285 ± 0.0264 | 0.3075 ± 0.00861 |
+| action_mse_random | 0.5604 ± 0.0323 | 0.5359 ± 0.0101 |
 
 ### scaling_n40 / pusht
 
 | metric | V-CO (seeds [0, 1, 2]) | V-NO (seeds [0, 1, 2]) |
 |---|---|---|
-| latent_mse_model | 0.5274 ± 0.00423 | 0.6458 ± 0.0235 |
-| latent_mse_copy | 0.5016 ± 0 | 0.5016 ± 0 |
-| action_mse_direct | 0.2563 ± 0.00479 | 0.2368 ± 0.00779 |
-| action_mse_selected | 0.4726 ± 0.00303 | 0.5149 ± 0.00913 |
-| action_mse_oracle | 0.2262 ± 0.00439 | 0.2101 ± 0.00618 |
-| action_mse_random | 0.4672 ± 0.00505 | 0.4475 ± 0.00777 |
+| latent_mse_model | 0.5296 ± 0.00448 | 0.6525 ± 0.0341 |
+| latent_mse_copy | 0.4986 ± 0 | 0.4986 ± 0 |
+| action_mse_direct | 0.2492 ± 0.00603 | 0.2372 ± 0.0116 |
+| action_mse_selected | 0.467 ± 0.0132 | 0.5117 ± 0.0155 |
+| action_mse_oracle | 0.2206 ± 0.00496 | 0.2104 ± 0.00966 |
+| action_mse_random | 0.4599 ± 0.00608 | 0.4479 ± 0.0119 |
 
