@@ -149,3 +149,12 @@ def test_train_episodes_subset_keeps_val_and_permutation_order(root):
 def test_stride_for_and_dataset_stride(root):
     assert sequences.stride_for(50) == 5 and sequences.stride_for(30) == 3 and sequences.stride_for(10) == 1
     assert sequences.dataset_stride(root) == sequences.stride_for(FPS) == 1
+
+
+def test_train_episodes_keeps_stats_and_val_targets(tmp_path):
+    from wam_repro.data.fixture import make_fixture
+    root = str(make_fixture(tmp_path / "fixture"))
+    kw = dict(ctx=2, future=2, horizon=2, image_size=32, seed=1)
+    full_v, small_v = (SeqDataset(root, "val", **kw), SeqDataset(root, "val", train_episodes=2, **kw))
+    assert np.array_equal(full_v.stats["action_mean"], small_v.stats["action_mean"])
+    assert np.array_equal(full_v[0]["chunk"].numpy(), small_v[0]["chunk"].numpy())

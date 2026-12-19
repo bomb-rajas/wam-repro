@@ -113,7 +113,7 @@ class SeqDataset(torch.utils.data.Dataset):
     stride: take every `stride`-th frame inside a window (e.g. `dataset_stride(root)` to resample to ~10 Hz);
     the window then spans stride*(ctx+future-1)+1 source frames. Default 1 keeps the original behaviour.
     train_episodes: keep only the first N train episodes of the seeded permutation order (val is unchanged,
-    z-score stats use the kept episodes). Default None keeps all train episodes.
+    z-score stats still use the FULL train split, so targets are in identical units at every N). Default None keeps all train episodes.
     """
 
     def __init__(self, root: str, split: str, ctx: int, future: int, horizon: int, image_size: int = 64,
@@ -137,12 +137,13 @@ class SeqDataset(torch.utils.data.Dataset):
         if max_episodes is not None:
             order = order[:max_episodes]
         n_val = int(round(len(order) * val_frac))
-        val, train = np.sort(order[:n_val]), np.sort(order[n_val:][:train_episodes])  # None keeps all
+        val, full_train = np.sort(order[:n_val]), np.sort(order[n_val:])
+        train = np.sort(order[n_val:][:train_episodes])  # None keeps all
         if len(train) == 0 or (split == "val" and len(val) == 0):
             raise ValueError(f"split {split!r} has no episodes (total {len(order)}, val_frac {val_frac})")
         chosen = train if split == "train" else val
 
-        tr_rows = np.concatenate([np.arange(offsets[e], offsets[e] + lengths[e]) for e in train])
+        tr_rows = np.concatenate([np.arange(offsets[e], offsets[e] + lengths[e]) for e in full_train])
         self.stats = {}
         for key, x in (("action", d["action"]), ("state", d["state"])):
             mu = np.zeros(PAD_DIM, np.float32)

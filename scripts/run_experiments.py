@@ -38,7 +38,7 @@ def _git(*args):
 def _build(root: str, dataset: str, train_episodes):
     kw = dict(ctx=CONTEXT, future=HORIZON, horizon=HORIZON, image_size=IMAGE_SIZE, camera=CAMERAS.get(dataset),
               seed=SPLIT_SEED, val_frac=VAL_FRAC, stride=dataset_stride(root))
-    # Val gets the same train_episodes: SeqDataset z-scores actions with train-episode stats, so val must match.
+    # Val ignores train_episodes anyway; stats come from the full train split, so units match across N.
     return (SeqDataset(root, "train", train_episodes=train_episodes, **kw),
             SeqDataset(root, "val", train_episodes=train_episodes, **kw))
 
