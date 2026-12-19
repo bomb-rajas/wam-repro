@@ -36,6 +36,46 @@ def test_select_index_is_argmin():
     assert select_index(torch.tensor([3.0, 0.5, 2.0])) == 1
 
 
+class _StubPred:
+    """video_pass end-state = mean of the chunk, broadcast over D and every horizon step."""
+
+    def video_pass(self, z, a_past, chunk):
+        end = chunk.mean(dim=(1, 2))
+        return end[:, None, None].expand(chunk.shape[0], chunk.shape[1], z.shape[-1])
+
+
+def test_goal_scores_and_select_known_answer():
+    K = 5
+    chunks = torch.stack([torch.full((H, ACTION_DIM), float(j)) for j in range(K)])
+    z_goal = torch.full((D,), 3.0)
+    scores = goal_scores(_StubPred(), torch.zeros(C, D), torch.zeros(C - 1, ACTION_DIM), chunks, z_goal)
+    assert torch.allclose(scores, torch.tensor([3.0, 2.0, 1.0, 0.0, 1.0]) * D ** 0.5)
+    assert select_index(scores) == 3
+    assert scores[3].item() == 0.0
+
+
+def test_selection_report_selected_is_oracle_when_pick_is_expert():
+    torch.manual_seed(2)
+    expert = torch.randn(H, ACTION_DIM)
+    chunks = torch.randn(5, H, ACTION_DIM)
+    chunks[2] = expert
+    mask = torch.ones(ACTION_DIM, dtype=torch.bool)
+    rep = selection_report(chunks, expert, mask, selected=2)
+    assert rep["selected"] == 0.0
+    assert rep["oracle"] == rep["selected"]
+
+
+def test_selection_report_oracle_bounds_selected_and_random():
+    for seed in range(10):
+        torch.manual_seed(seed)
+        expert = torch.randn(H, ACTION_DIM)
+        chunks = torch.randn(6, H, ACTION_DIM)
+        mask = torch.arange(ACTION_DIM) < 5
+        rep = selection_report(chunks, expert, mask, selected=seed % 6)
+        assert rep["oracle"] <= rep["selected"] + 1e-12
+        assert rep["oracle"] <= rep["random"] + 1e-12
+
+
 def test_chunk_mse_masks_padded_dims():
     pred = torch.zeros(H, ACTION_DIM)
     exp = torch.zeros(H, ACTION_DIM)

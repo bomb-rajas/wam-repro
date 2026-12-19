@@ -5,7 +5,7 @@ A small-scale partial reproduction of an action-conditioned world-model study: a
 ## Quickstart
 
 ```
-python -m venv .venv && pip install -e '.[dev,video]' && python scripts/smoke.py
+python3 -m venv .venv && .venv/bin/pip install -e '.[dev,video]' && .venv/bin/python scripts/smoke.py
 ```
 
 The `video` extra (`av`) is needed by the fixture and the smoke run; `pyarrow` is a core dependency.

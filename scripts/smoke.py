@@ -1,7 +1,10 @@
 """Offline smoke run (<90 s CPU): fixture data, V-CO vs V-NO over 3 seeds, Claim B selector check.
 
-Asserts: (1) V-CO latent MSE beats next-frame=current-frame; (2) V-CO selected chunk beats a random pick.
+Asserts: (1) V-CO latent MSE beats copy-current; (2) V-CO oracle action MSE <= selected and <= random
+(invariants that hold for any training quality); (3) all V-CO means are finite.
+Claim B (selected vs random vs direct) is printed, not asserted: pre-registered claims allow a negative result.
 """
+import math
 import sys
 import tempfile
 import time
@@ -45,8 +48,13 @@ def main() -> None:
     print("claim A (action MSE, gap = NO - CO):", claim_a_rule(co_act, no_act))
     print("claim A (latent MSE, gap = NO - CO):", claim_a_rule(co_lat, no_lat))
     print(f"elapsed {time.time() - t0:.1f}s")
-    assert m["V-CO"]["latent_mse_model"] < m["V-CO"]["latent_mse_copy"], "world model does not beat copy-current"
-    assert m["V-CO"]["action_mse_selected"] < m["V-CO"]["action_mse_random"], "selector does not beat random"
+    co = m["V-CO"]
+    print(f"claim B (reported, not asserted): selected {co['action_mse_selected']:.4f} "
+          f"vs random {co['action_mse_random']:.4f} vs direct {co['action_mse_direct']:.4f}")
+    assert co["latent_mse_model"] < co["latent_mse_copy"], "world model does not beat copy-current"
+    assert co["action_mse_oracle"] <= co["action_mse_selected"] + 1e-9, "oracle worse than selected"
+    assert co["action_mse_oracle"] <= co["action_mse_random"] + 1e-9, "oracle worse than random"
+    assert all(math.isfinite(v) for v in co.values()), "non-finite V-CO metric"
 
 
 if __name__ == "__main__":

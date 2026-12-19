@@ -6,7 +6,7 @@ import pytest
 import torch
 
 from wam_repro.data import sequences
-from wam_repro.data.fixture import make_fixture, N_EPISODES, EPISODE_LEN, SIZE
+from wam_repro.data.fixture import make_fixture, N_EPISODES, EPISODE_LEN, FPS, SIZE
 from wam_repro.data.sequences import SeqDataset
 from wam_repro.data.video import decode_frames
 
@@ -111,3 +111,41 @@ def test_max_episodes_and_bad_horizon(root):
     assert len(ds.episodes) + len(_ds(root, "val", max_episodes=4).episodes) == 4
     with pytest.raises(ValueError):
         _ds(root, "train", horizon=FUT + 1)
+
+
+def test_stride_matches_stride1_frames_actions_state(root):
+    # stride-2 window of W frames == stride-1 window of 2*(W-1)+1 frames from the same start, taken at 0,2,4,...
+    W1 = 2 * (W - 1) + 1
+    ctx1 = 2 * (CTX - 1) + 1
+    ds2 = _ds(root, "val", stride=2)
+    ds1 = _ds(root, "val", ctx=ctx1, future=W1 - ctx1)
+    assert ds2.episodes == ds1.episodes and len(ds2) == len(ds2.episodes) * (EPISODE_LEN - 2 * (W - 1))
+    for i in (0, len(ds2) // 2, len(ds2) - 1):
+        e, s = ds2._win[i]
+        j = int(np.where((ds1._win == [e, s]).all(1))[0][0])
+        item2, item1 = ds2[i], ds1[j]
+        assert item2["frames"].shape == (W, 3, SIZE, SIZE)
+        assert torch.equal(item2["frames"], item1["frames"][::2])
+        assert torch.equal(item2["actions"], item1["actions"][::2])
+        assert torch.equal(item2["chunk"], item1["actions"][::2][CTX - 1:CTX - 1 + HOR])
+        assert torch.equal(item2["state"], item1["state"])
+    with pytest.raises(ValueError):
+        _ds(root, "val", stride=0)
+
+
+def test_train_episodes_subset_keeps_val_and_permutation_order(root):
+    full_tr, full_va = _ds(root, "train"), _ds(root, "val")
+    small_tr, small_va = _ds(root, "train", train_episodes=2), _ds(root, "val", train_episodes=2)
+    assert small_va.episodes == full_va.episodes and len(small_va) == len(full_va)
+    assert len(small_tr.episodes) == 2 and set(small_tr.episodes) <= set(full_tr.episodes)
+    # kept episodes are the first 2 of the seeded permutation's train part (then sorted)
+    order = np.random.default_rng(0).permutation(N_EPISODES)
+    n_val = round(N_EPISODES * 0.25)
+    assert small_tr.episodes == sorted(int(e) for e in order[n_val:][:2])
+    with pytest.raises(ValueError):
+        _ds(root, "train", train_episodes=0)
+
+
+def test_stride_for_and_dataset_stride(root):
+    assert sequences.stride_for(50) == 5 and sequences.stride_for(30) == 3 and sequences.stride_for(10) == 1
+    assert sequences.dataset_stride(root) == sequences.stride_for(FPS) == 1

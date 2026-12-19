@@ -22,6 +22,14 @@ def datasets_root() -> Path:
     return Path(os.environ.get("WAM_DATASETS", REPO.parent / "datasets"))
 
 
+def stride_for(fps, target=10):
+    return max(1, round(fps / target))
+
+
+def dataset_stride(root) -> int:
+    return stride_for(json.loads((Path(root) / "meta/info.json").read_text())["fps"])
+
+
 def _read(pattern):
     return pa.concat_tables([pq.read_table(f) for f in sorted(glob(pattern))])
 
@@ -102,15 +110,23 @@ class SeqDataset(torch.utils.data.Dataset):
     Actions and state are z-scored with mean/std over train-episode frames only (`self.stats`), so
     model outputs must be de-normalised with `self.stats` before comparing to raw actions.
     Episodes are split by a seeded permutation (val_frac of episodes to val); windows are stride 1.
+    stride: take every `stride`-th frame inside a window (e.g. `dataset_stride(root)` to resample to ~10 Hz);
+    the window then spans stride*(ctx+future-1)+1 source frames. Default 1 keeps the original behaviour.
+    train_episodes: keep only the first N train episodes of the seeded permutation order (val is unchanged,
+    z-score stats use the kept episodes). Default None keeps all train episodes.
     """
 
     def __init__(self, root: str, split: str, ctx: int, future: int, horizon: int, image_size: int = 64,
                  camera: str | None = None, seed: int = 0, val_frac: float = 0.2,
-                 max_episodes: int | None = None):
+                 max_episodes: int | None = None, stride: int = 1, train_episodes: int | None = None):
         if split not in ("train", "val"):
             raise ValueError(f"split must be 'train' or 'val', got {split!r}")
         if ctx < 1 or future < 1 or not 1 <= horizon <= future:
             raise ValueError(f"need ctx>=1, future>=1, 1<=horizon<=future; got {ctx}, {future}, {horizon}")
+        if stride < 1:
+            raise ValueError(f"stride must be >= 1, got {stride}")
+        if train_episodes is not None and train_episodes < 1:
+            raise ValueError(f"train_episodes must be >= 1, got {train_episodes}")
         root = Path(root)
         if root.name not in EMBODIMENTS:
             raise ValueError(f"unknown dataset {root.name!r}; add it to EMBODIMENTS")
@@ -121,7 +137,7 @@ class SeqDataset(torch.utils.data.Dataset):
         if max_episodes is not None:
             order = order[:max_episodes]
         n_val = int(round(len(order) * val_frac))
-        val, train = np.sort(order[:n_val]), np.sort(order[n_val:])
+        val, train = np.sort(order[:n_val]), np.sort(order[n_val:][:train_episodes])  # None keeps all
         if len(train) == 0 or (split == "val" and len(val) == 0):
             raise ValueError(f"split {split!r} has no episodes (total {len(order)}, val_frac {val_frac})")
         chosen = train if split == "train" else val
@@ -138,14 +154,15 @@ class SeqDataset(torch.utils.data.Dataset):
         self._state = ((d["state"] - self.stats["state_mean"]) / self.stats["state_std"]).astype(np.float32)
 
         W = ctx + future
-        self._win = np.array([(e, s) for e in chosen for s in range(lengths[e] - W + 1)], np.int64).reshape(-1, 2)
+        span = stride * (W - 1)
+        self._win = np.array([(e, s) for e in chosen for s in range(lengths[e] - span)], np.int64).reshape(-1, 2)
         if len(self._win) == 0:
-            raise ValueError(f"no windows: episodes shorter than ctx+future={W}")
+            raise ValueError(f"no windows: episodes shorter than ctx+future={W} at stride {stride}")
         self.episodes = [int(e) for e in chosen]
         self.episode_lengths = lengths
         self._offsets = offsets
         self._frames = d["frames"]
-        self.ctx, self.future, self.horizon = ctx, future, horizon
+        self.ctx, self.future, self.horizon, self.stride = ctx, future, horizon, stride
         self.action_mask = torch.arange(PAD_DIM) < dim
         self.embodiment_id = EMBODIMENTS[root.name]
 
@@ -154,14 +171,15 @@ class SeqDataset(torch.utils.data.Dataset):
 
     def __getitem__(self, i):
         e, s = self._win[i]
-        r, W = self._offsets[e] + s, self.ctx + self.future
-        frames = np.asarray(self._frames[r:r + W], np.float32) / 255.0
-        acts = self._action[r:r + W - 1]
+        W = self.ctx + self.future
+        idx = self._offsets[e] + s + self.stride * np.arange(W)
+        frames = np.asarray(self._frames[idx], np.float32) / 255.0
+        acts = self._action[idx[:W - 1]]
         return {
             "frames": torch.from_numpy(frames.transpose(0, 3, 1, 2).copy()),
             "actions": torch.from_numpy(acts.copy()),
             "chunk": torch.from_numpy(acts[self.ctx - 1:self.ctx - 1 + self.horizon].copy()),
             "action_mask": self.action_mask,
-            "state": torch.from_numpy(self._state[r + self.ctx - 1].copy()),
+            "state": torch.from_numpy(self._state[idx[self.ctx - 1]].copy()),
             "embodiment_id": torch.tensor(self.embodiment_id, dtype=torch.long),
         }
