@@ -35,9 +35,13 @@ def _git(*args):
         return None
 
 
-def _build(root: str, dataset: str, train_episodes):
-    kw = dict(ctx=CONTEXT, future=HORIZON, horizon=HORIZON, image_size=IMAGE_SIZE, camera=CAMERAS.get(dataset),
+def _kw(root: str, dataset: str):
+    return dict(ctx=CONTEXT, future=HORIZON, horizon=HORIZON, image_size=IMAGE_SIZE, camera=CAMERAS.get(dataset),
               seed=SPLIT_SEED, val_frac=VAL_FRAC, stride=dataset_stride(root))
+
+
+def _build(root: str, dataset: str, train_episodes):
+    kw = _kw(root, dataset)
     # Val ignores train_episodes anyway; stats come from the full train split, so units match across N.
     return (SeqDataset(root, "train", train_episodes=train_episodes, **kw),
             SeqDataset(root, "val", train_episodes=train_episodes, **kw))
@@ -80,7 +84,9 @@ def main(argv=None) -> list[Path]:
         root = make_fixture(Path(tmp) / "fixture") if a.dataset == "fixture" else str(datasets_root() / a.dataset)
         t0 = time.perf_counter()
         tr_ds, va_ds = _build(str(root), a.dataset, a.train_episodes)
-        tr, va = prepare(tr_ds, va_ds, base)
+        full_ds = None if a.train_episodes is None else SeqDataset(
+            str(root), "train", **_kw(str(root), a.dataset))
+        tr, va = prepare(tr_ds, va_ds, base, stats_ds=full_ds)
         prep_s = time.perf_counter() - t0
         print(f"prepared {tag} {a.dataset}: train windows={len(tr_ds)} val windows={len(va_ds)} "
               f"prepare={prep_s:.1f}s")

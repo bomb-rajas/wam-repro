@@ -66,15 +66,17 @@ def precompute(ds, enc: FrameEncoder, cfg: TrainConfig) -> dict:
     return {"z": torch.stack(zs), "a_past": torch.stack(ap), "chunk": torch.stack(ch), "mask": mask}
 
 
-def prepare(train_ds, val_ds, cfg: TrainConfig) -> tuple[dict, dict]:
+def prepare(train_ds, val_ds, cfg: TrainConfig, stats_ds=None) -> tuple[dict, dict]:
     """Frozen-encode both splits, then z-score latents with TRAIN-split stats (per dim).
 
     Needed because the frozen random encoder gives latents with std ~1e-3, so raw MSE is
     meaningless (copy-current baseline is ~0 at that scale). Same transform for every variant.
+    stats_ds: optional dataset whose latents give the stats (the full train split when train_ds is a subsample).
     """
     enc = make_encoder(cfg)
     tr, va = precompute(train_ds, enc, cfg), precompute(val_ds, enc, cfg)
-    z = tr["z"].reshape(-1, tr["z"].shape[-1])
+    src = tr if stats_ds is None else precompute(stats_ds, enc, cfg)
+    z = src["z"].reshape(-1, src["z"].shape[-1])
     mu, sd = z.mean(0), z.std(0).clamp_min(1e-6)
     for c in (tr, va):
         c["z"] = (c["z"] - mu) / sd

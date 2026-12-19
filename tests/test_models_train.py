@@ -126,3 +126,17 @@ def test_copy_current_is_zero_on_constant_latents_and_eval_covers_all_windows():
     assert full["latent_mse_copy"] == 0.0
     capped = evaluate(pred, cache, TrainConfig(eval_windows=6, k_candidates=3), 0.1, 0)
     assert full == capped  # cap >= n windows evaluates every window, identically
+
+
+def test_prepare_stats_ds_controls_latent_zscore(tmp_path):
+    from wam_repro.data.fixture import make_fixture
+    from wam_repro.data.sequences import SeqDataset
+    from wam_repro.train import TrainConfig, prepare
+    root = str(make_fixture(tmp_path / "fixture"))
+    kw = dict(ctx=2, future=2, horizon=2, image_size=32, seed=1)
+    cfg = TrainConfig(context=2, horizon=2)
+    full, sub, val = (SeqDataset(root, "train", **kw), SeqDataset(root, "train", train_episodes=2, **kw),
+                      SeqDataset(root, "val", **kw))
+    ref = prepare(full, val, cfg)[1]["z"]
+    assert not torch.allclose(prepare(sub, val, cfg)[1]["z"], ref)
+    assert torch.allclose(prepare(sub, val, cfg, stats_ds=full)[1]["z"], ref)
