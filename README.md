@@ -46,7 +46,7 @@ Each run writes a manifest (config, seed, git sha, metrics) under `results/`; ex
 
 - Matches: with vs without video co-training, everything else equal, same budget, 3 seeds; direct action prediction without test-time imagination.
 - Differs: ~80 k trained parameters from scratch, not a 6 B video-pretrained backbone; random frozen encoder; offline action MSE on held-out episodes, not LIBERO / RoboTwin task success; oracle goal for selection.
-- Differs (data): actions are taken at the subsampled frame, not aggregated over the stride interval (aloha, stride 5, skips intermediate actions). The 18 Claim A manifests were produced from a working tree with uncommitted edits to non-source files (`git_dirty: true` in 24 of them; `src/`, `scripts/` and `tests/` are unchanged between that sha and the one that fixed the scaling normalisation, which touches only the scaling runs).
+- Differs (data): actions are taken at the subsampled frame, not aggregated over the stride interval (aloha, stride 5, skips intermediate actions). The Claim A manifests were produced from a working tree with uncommitted edits to non-source files (`git_dirty: true` in 12 of them and in the 6 `scaling_n40` manifests; `src/`, `scripts/` and `tests/` are unchanged between that sha and the one that fixed the scaling normalisation, which touches only the scaling runs).
 - Untested: closed-loop success, video-pretrained initialisation, latent CEM planning, bootstrap CIs on selection error vs N, mean-action floor, model-size curve, GPU/MPS timing.
 
 ## Checklist
