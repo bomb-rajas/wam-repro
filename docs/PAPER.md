@@ -93,18 +93,18 @@ Fixed now, before any result exists. Full definitions are in COMPARISON_DESIGN.m
 
 The paper's own gaps are cited for reference only and are not our threshold: Claim A, LIBERO 97.6 vs 93.5 (+4.1 points), RoboTwin 91.8 vs 83.8 (+8.0 points). Claim B, Fast-WAM vs IDM, LIBERO 97.6 vs 98.0 (-0.4), RoboTwin 91.8 vs 91.3 (+0.5).
 
-## 8. Matches / differs / untestable (to fill later; currently pending)
+## 8. Matches / differs / untestable (filled 2026-12-20 from results/SUMMARY.md)
 
 | Item | Status | Result |
 |---|---|---|
-| Claim A direction (co-training lowers held-out action error) | pending | pending |
+| Claim A direction (co-training lowers held-out action error) | does NOT reproduce under the pre-registered rule | gap > pooled std on 1 of 3 datasets (so101 only); pusht 0.0007 vs 0.0057, aloha 0.0008 vs 0.0095. Latent error is lower with co-training on all 3. |
 | Claim A magnitude vs paper's +4.1 / +8.0 points | untestable (different metric and benchmarks) | n/a |
-| Claim B (direct prediction competitive with imagination) | pending | pending |
+| Claim B (direct prediction competitive with imagination) | consistent (reproduces under the rule), oracle-goal proxy | direct beats best-of-16 selection on all 3 datasets |
 | Success rate on LIBERO / RoboTwin | untestable offline (no simulator rollouts) | n/a |
 | Video-pretrained backbone (Wan2.2-5B) | differs (shrunk, from scratch) | n/a |
 | "w.o. co-train" arm with video-pretrained init | differs (ours has no video pretraining in either arm) | n/a |
 | Candidate-chunk scoring by predicted latents | differs (not the paper's Joint or IDM mechanism; our proxy uses an oracle future-latent goal) | n/a |
-| Latency 190 ms on RTX 5090D | untestable on M1; we measure our own latency only | pending |
+| Latency 190 ms on RTX 5090D | untestable on M1; we measure our own latency only | train step 333 ms, selector 2.7 ms (docs/FEASIBILITY.md) |
 | Real-world tasks (60 h teleop) | untestable | n/a |
 | Joint and IDM variants | differs / not run | n/a |
 

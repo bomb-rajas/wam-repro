@@ -1,0 +1,74 @@
+{
+  "dataset": "pusht",
+  "variant": "V-NO",
+  "seed": 2,
+  "config": {
+    "lambda_video": 0.0,
+    "latent_dim": 64,
+    "d_model": 64,
+    "layers": 2,
+    "heads": 4,
+    "context": 4,
+    "horizon": 8,
+    "steps": 5000,
+    "batch": 64,
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "k_candidates": 16,
+    "noise_frac": 0.1,
+    "eval_windows": 1000000000
+  },
+  "stride": 1,
+  "train_episodes": null,
+  "n_train_windows": 18377,
+  "n_val_windows": 5007,
+  "n_train_episodes_used": 165,
+  "n_val_episodes": 41,
+  "param_count": 80334,
+  "metrics": {
+    "latent_mse_model": 0.6598007630892373,
+    "latent_mse_copy": 0.49859570328161845,
+    "action_mse_direct": 0.16189500986531843,
+    "action_mse_selected": 0.46345173487388974,
+    "action_mse_oracle": 0.14806642774182804,
+    "action_mse_random": 0.38936867753837207,
+    "seed": 2
+  },
+  "train_log": [
+    {
+      "step": 0,
+      "loss": 0.9923727512359619,
+      "act": 0.9923727512359619
+    },
+    {
+      "step": 1000,
+      "loss": 0.09936407953500748,
+      "act": 0.09936407953500748
+    },
+    {
+      "step": 2000,
+      "loss": 0.049096204340457916,
+      "act": 0.049096204340457916
+    },
+    {
+      "step": 3000,
+      "loss": 0.03180719166994095,
+      "act": 0.03180719166994095
+    },
+    {
+      "step": 4000,
+      "loss": 0.025002142414450645,
+      "act": 0.025002142414450645
+    },
+    {
+      "step": 4999,
+      "loss": 0.02614949271082878,
+      "act": 0.02614949271082878
+    }
+  ],
+  "wall_seconds": 79.20962770807091,
+  "git_sha": "58bc0170dec6b17e9d200b387615db26921e9040",
+  "git_dirty": false,
+  "torch_version": "2.16.0",
+  "started_utc": "2026-12-19T18:36:53.660263+00:00"
+}

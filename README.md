@@ -12,29 +12,39 @@ The `video` extra (`av`) is needed by the fixture and the smoke run; `pyarrow` i
 
 ## Claim
 
-Pending paper selection (see docs/PAPER.md).
+Fast-WAM (arXiv:2603.16666), Claim A: video co-training matters ("removing video co-training causes a much larger performance drop"). Claim B: test-time imagination is not needed. Both pre-registered with pass/fail rules before any run (docs/PAPER.md, docs/COMPARISON_DESIGN.md). The paper's own numbers are in PAPER.md and are never mixed with ours.
 
-## Results
+## Setup
 
-Smoke run on the fixture (`scripts/smoke.py`, 3 seeds, 600 steps). V-CO mean +- std over seeds; the random column is a mean over candidates with no std printed.
+Frozen random conv encoder (shared, 64x64 frames), small transformer predictor (80,334 trained parameters), 5,000 steps, batch 64, AdamW lr 3e-4, 3 seeds, episode split seed 1234 (80/20), datasets resampled to about 10 Hz, full held-out set evaluated. V-CO = action loss + video loss; V-NO = action loss only. Datasets: pusht, aloha_sim_insertion_human, svla_so101_pickplace. Every number below traces to a manifest in `results/` (`scripts/run_experiments.py`, `scripts/aggregate.py`, full tables in `results/SUMMARY.md`).
 
-| variant | latent MSE (model) | latent MSE (copy-current) | action MSE direct | action MSE selected | action MSE random |
+## Results (held-out, mean ± sample std over 3 seeds, normalised units)
+
+| dataset | action MSE V-CO | action MSE V-NO | latent MSE V-CO | latent MSE V-NO | latent MSE copy-current |
 |---|---|---|---|---|---|
-| V-CO | 1.7287 +- 0.0415 | 1.7997 | 0.4202 +- 0.0351 | 0.4985 +- 0.0308 | 0.4870 |
-| V-NO | 1.9306 +- 0.0059 | 1.7997 | 0.4585 +- 0.0253 | 0.5145 +- 0.0305 | 0.5258 |
+| pusht | 0.1531 ± 0.0039 | 0.1538 ± 0.0070 | 0.4166 | 0.6465 | 0.4986 |
+| aloha_sim_insertion_human | 0.1916 ± 0.0085 | 0.1924 ± 0.0103 | 0.3240 | 0.5858 | 0.3751 |
+| svla_so101_pickplace | 0.1343 ± 0.0027 | 0.1451 ± 0.0087 | 0.3225 | 1.0960 | 0.9514 |
 
-The selector does not beat random (V-CO selected 0.4985 vs random 0.4870), so the smoke selector assertion fails and no selector result is claimed. Diagnosis: the chunk-conditioned video head barely uses the chunk on held-out windows (it fits the chunk on training windows), so the end-latent goal distance carries little signal about chunk error. Candidate noise also perturbed the zero-padded action dims; that is fixed, but it did not change the outcome. The smoke assertions were not changed.
+- **Claim A (action error): does not reproduce** under the pre-registered rule (gap must exceed one pooled std on at least 2 of 3 datasets). Gap exceeds it only on so101 (0.0108 vs 0.0064); on pusht (0.0007 vs 0.0057) and aloha (0.0008 vs 0.0095) it does not. Co-training does improve latent prediction on all three datasets, and only V-CO beats the copy-current floor.
+- **Claim B (direct action prediction is not worse than imagine-select): consistent with the paper** on all three datasets. Direct readout beats best-of-16 selection by predicted latents (e.g. pusht 0.153 direct vs 0.363 selected vs 0.380 random). The selector uses an oracle goal (the true future latent), so this is an offline proxy, not the paper's imagine-then-execute loop. Selection beats random on the real datasets but not on the tiny fixture used by the smoke script (0.4985 selected vs 0.4870 random); the smoke script reports this rather than asserting it.
+- Data scaling on pusht (10 / 40 / 165 episodes), compute per step and the cost estimate: `docs/FEASIBILITY.md`.
+
+## Matches / differs / untested
+
+- Matches: with vs without video co-training, everything else equal, same budget, 3 seeds; direct action prediction without test-time imagination.
+- Differs: ~80 k trained parameters from scratch, not a 6 B video-pretrained backbone; random frozen encoder; offline action MSE on held-out episodes, not LIBERO / RoboTwin task success; oracle goal for selection.
+- Untested: closed-loop success, video-pretrained initialisation, latent CEM planning, bootstrap CIs on selection error vs N, mean-action floor, model-size curve, GPU/MPS timing.
 
 ## Checklist
 
 - [x] Frame encoder, latent predictor, action head, chunk selector (`src/wam_repro/models/`)
-- [x] Unit tests for models and training (`tests/test_models_*.py`)
+- [x] Unit tests for models, data, selector known answer, runner (`tests/`)
 - [x] Latency and memory bench on CPU (`scripts/bench_latency.py`)
-- [ ] Smoke script runs under 90 s on CPU: 62 s on the pre-change code; 117-122 s for the current code while host load average was 40-57 (`scripts/smoke.py`)
-- [ ] Smoke assertions pass: selector beating random selection currently fails
-- [ ] Two-variant comparison on the chosen paper's datasets (see docs/COMPARISON_DESIGN.md)
-- [ ] Results on real datasets
-- [ ] MPS / GPU timing
+- [x] Smoke script (`scripts/smoke.py`): 57 s on a quiet host; asserts world model beats copy-current and selector invariants
+- [x] Two-variant comparison on three real datasets, 3 seeds, pre-registered rule applied
+- [x] Data-scaling curve and feasibility memo (`docs/FEASIBILITY.md`)
+- [ ] Closed-loop evaluation, video-pretrained backbone, MPS / GPU timing
 
 ## Layout
 
