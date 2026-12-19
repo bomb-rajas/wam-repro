@@ -97,9 +97,9 @@ The paper's own gaps are cited for reference only and are not our threshold: Cla
 
 | Item | Status | Result |
 |---|---|---|
-| Claim A direction (co-training lowers held-out action error) | does NOT reproduce under the pre-registered rule | gap > pooled std on 1 of 3 datasets (so101 only); pusht 0.0007 vs 0.0057, aloha 0.0008 vs 0.0095. Latent error is lower with co-training on all 3. |
+| Claim A direction (co-training lowers held-out action error) | does NOT reproduce under the pre-registered rule | gap > pooled std on 1 of 3 datasets (so101 only); pusht 0.0007 vs 0.0057, aloha 0.0008 vs 0.0095. Latent error is lower with co-training on all 3, but V-NO's video head is untrained, so this is uninformative. |
 | Claim A magnitude vs paper's +4.1 / +8.0 points | untestable (different metric and benchmarks) | n/a |
-| Claim B (direct prediction competitive with imagination) | consistent (reproduces under the rule), oracle-goal proxy | direct beats best-of-16 selection on all 3 datasets |
+| Claim B (direct prediction competitive with imagination) | consistent (reproduces under the rule), oracle-goal proxy | direct beats best-of-16 selection on all 3 datasets; weak test because candidates are perturbations of the direct prediction |
 | Success rate on LIBERO / RoboTwin | untestable offline (no simulator rollouts) | n/a |
 | Video-pretrained backbone (Wan2.2-5B) | differs (shrunk, from scratch) | n/a |
 | "w.o. co-train" arm with video-pretrained init | differs (ours has no video pretraining in either arm) | n/a |

@@ -111,7 +111,7 @@ def render(s: dict) -> str:
     out = [f"# Comparison summary\n\nManifests read: {s['n_manifests']}. Mean ± sample std (ddof=1) over seeds.\n"]
     a = s["claim_a"]
     out.append(f"## Claim A (V-CO vs V-NO, action_mse_direct): **{a['verdict']}**\n")
-    out.append("| dataset | action gap (NO-CO) | pooled std | reproduces | latent gap | latent reproduces (not in verdict) | V-CO latent < copy | V-NO latent < copy |")
+    out.append("| dataset | action gap (NO-CO) | pooled std | reproduces | latent gap (uninformative: V-NO video head untrained) | latent reproduces (not in verdict) | V-CO latent < copy | V-NO latent < copy |")
     out.append("|---|---|---|---|---|---|---|---|")
     for ds, r in a["per_dataset"].items():
         ac, la = r["action_mse_direct"], r["latent_mse_model"]

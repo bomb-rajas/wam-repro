@@ -4,7 +4,7 @@ Manifests read: 30. Mean ± sample std (ddof=1) over seeds.
 
 ## Claim A (V-CO vs V-NO, action_mse_direct): **fails**
 
-| dataset | action gap (NO-CO) | pooled std | reproduces | latent gap | latent reproduces (not in verdict) | V-CO latent < copy | V-NO latent < copy |
+| dataset | action gap (NO-CO) | pooled std | reproduces | latent gap (uninformative: V-NO video head untrained) | latent reproduces (not in verdict) | V-CO latent < copy | V-NO latent < copy |
 |---|---|---|---|---|---|---|---|
 | pusht | 0.0007259 | 0.00568 | False | 0.23 | True | True | False |
 | aloha_sim_insertion_human | 0.0007826 | 0.00945 | False | 0.2618 | True | True | False |
@@ -22,8 +22,8 @@ Manifests read: 30. Mean ± sample std (ddof=1) over seeds.
 
 | train_episodes | episodes used | V-CO | V-NO |
 |---|---|---|---|
-| 10 | 10 | 0.4069 ± 0.0346 | 0.3558 ± 0.00742 |
-| 40 | 40 | 0.2435 ± 0.0126 | 0.2301 ± 0.0107 |
+| 10 | 10 | 0.3953 ± 0.0214 | 0.3532 ± 0.0161 |
+| 40 | 40 | 0.2563 ± 0.00479 | 0.2368 ± 0.00779 |
 | all | 165 | 0.1531 ± 0.00389 | 0.1538 ± 0.00702 |
 
 ## Per tag and dataset: all metrics
@@ -65,21 +65,21 @@ Manifests read: 30. Mean ± sample std (ddof=1) over seeds.
 
 | metric | V-CO (seeds [0, 1, 2]) | V-NO (seeds [0, 1, 2]) |
 |---|---|---|
-| latent_mse_model | 0.6892 ± 0.0164 | 0.6646 ± 0.0232 |
+| latent_mse_model | 0.6984 ± 0.0177 | 0.6668 ± 0.0323 |
 | latent_mse_copy | 0.5177 ± 0 | 0.5177 ± 0 |
-| action_mse_direct | 0.4069 ± 0.0346 | 0.3558 ± 0.00742 |
-| action_mse_selected | 0.6017 ± 0.0281 | 0.6027 ± 0.0135 |
-| action_mse_oracle | 0.3477 ± 0.0292 | 0.3051 ± 0.00641 |
-| action_mse_random | 0.5863 ± 0.0348 | 0.5352 ± 0.00799 |
+| action_mse_direct | 0.3953 ± 0.0214 | 0.3532 ± 0.0161 |
+| action_mse_selected | 0.5912 ± 0.0208 | 0.5936 ± 0.0186 |
+| action_mse_oracle | 0.3377 ± 0.0177 | 0.3027 ± 0.0132 |
+| action_mse_random | 0.572 ± 0.0219 | 0.5299 ± 0.016 |
 
 ### scaling_n40 / pusht
 
 | metric | V-CO (seeds [0, 1, 2]) | V-NO (seeds [0, 1, 2]) |
 |---|---|---|
-| latent_mse_model | 0.532 ± 0.00559 | 0.6447 ± 0.0244 |
+| latent_mse_model | 0.5274 ± 0.00423 | 0.6458 ± 0.0235 |
 | latent_mse_copy | 0.5016 ± 0 | 0.5016 ± 0 |
-| action_mse_direct | 0.2435 ± 0.0126 | 0.2301 ± 0.0107 |
-| action_mse_selected | 0.4577 ± 0.0123 | 0.5019 ± 0.012 |
-| action_mse_oracle | 0.2157 ± 0.0105 | 0.2041 ± 0.0086 |
-| action_mse_random | 0.45 ± 0.0126 | 0.4363 ± 0.0107 |
+| action_mse_direct | 0.2563 ± 0.00479 | 0.2368 ± 0.00779 |
+| action_mse_selected | 0.4726 ± 0.00303 | 0.5149 ± 0.00913 |
+| action_mse_oracle | 0.2262 ± 0.00439 | 0.2101 ± 0.00618 |
+| action_mse_random | 0.4672 ± 0.00505 | 0.4475 ± 0.00777 |
 

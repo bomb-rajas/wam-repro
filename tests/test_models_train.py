@@ -109,3 +109,20 @@ def test_claim_a_rule_pooled_std():
     assert r["gap"] == 1.0 and r["pooled_std"] == 0.0 and r["reproduces"]
     r2 = claim_a_rule([1.0, 2.0, 3.0], [1.5, 2.5, 3.5])
     assert not r2["reproduces"]  # gap 0.5 < pooled std 1.0
+
+
+def _const_cache(n=6, c=4, h=8, d=64, a=14):
+    import torch
+    return dict(z=torch.ones(n, c + h, d), a_past=torch.zeros(n, c - 1, a), chunk=torch.zeros(n, h, a),
+                mask=torch.ones(a, dtype=torch.bool))
+
+
+def test_copy_current_is_zero_on_constant_latents_and_eval_covers_all_windows():
+    from wam_repro.train import TrainConfig, evaluate, make_predictor
+    cache = _const_cache()
+    cfg = TrainConfig(eval_windows=10**9, k_candidates=3)
+    pred = make_predictor(cfg)
+    full = evaluate(pred, cache, cfg, 0.1, 0)
+    assert full["latent_mse_copy"] == 0.0
+    capped = evaluate(pred, cache, TrainConfig(eval_windows=6, k_candidates=3), 0.1, 0)
+    assert full == capped  # cap >= n windows evaluates every window, identically

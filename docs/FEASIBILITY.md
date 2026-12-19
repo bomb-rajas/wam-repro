@@ -14,17 +14,17 @@ All "measured" numbers come from commands in this repo (manifests in `results/`,
 | peak process RSS | 831.8 MB |
 | parameters | encoder 320,064 (frozen) + predictor 80,334 (trained) |
 
-In the real runs latents are precomputed once per dataset, so training touches only the predictor: about 28 ms per step at B=64 (measured in a 100-step timing under heavy host load). One 5,000-step run plus a full held-out evaluation took 72-157 s of wall clock (`results/*/*/*.json`, field `wall_seconds`); encoding all windows of a dataset once took 189-319 s. The 18 pre-registered Claim A runs plus 12 scaling runs finished in under 3 hours of wall clock including waits for other jobs. The step cost is dominated by the frozen encoder, which is why caching latents matters.
+In the real runs latents are precomputed once per dataset, so training touches only the predictor: about 28 ms per step at B=64 (observed in a 100-step timing under heavy host load; not recorded in a manifest). One 5,000-step run plus a full held-out evaluation took 72-251 s of wall clock (`results/*/*/*.json`, field `wall_seconds`); encoding all windows of a dataset once took roughly 189-319 s (observed from runner output, not recorded in manifests). The 18 pre-registered Claim A runs plus 12 scaling runs finished in a few hours of wall clock including waits for other jobs. The step cost is dominated by the frozen encoder, which is why caching latents matters.
 
 ## 2. Data needs: scaling with episodes (measured, pusht, 3 seeds, held-out action MSE, normalised units)
 
 | train episodes | V-CO (with video loss) | V-NO (action loss only) |
 |---|---|---|
-| 10 | 0.4069 ± 0.0346 | 0.3558 ± 0.0074 |
-| 40 | 0.2435 ± 0.0126 | 0.2301 ± 0.0107 |
+| 10 | 0.3953 ± 0.0214 | 0.3532 ± 0.0161 |
+| 40 | 0.2563 ± 0.0048 | 0.2368 ± 0.0078 |
 | 165 (all) | 0.1531 ± 0.0039 | 0.1538 ± 0.0070 |
 
-The held-out set is identical at every point (the subsample is taken after the episode split). Error falls with data at every point and has not flattened at 165 episodes. A log-log fit through the two end points gives an exponent of about -0.35 (V-CO) and -0.30 (V-NO). EXTRAPOLATION from three points: under that exponent, halving the error from 0.153 would need roughly 7-8x more episodes (about 1,200), and the fit is not evidence the trend continues. At 10 and 40 episodes the video loss did not help; it was worse than action-only at 10 episodes (gap larger than the pooled std). Both models are small and the encoder is random, so this says little about large pretrained models.
+The held-out episodes are identical at every point and targets use full-train normalisation statistics (the subsample is taken after the split). Error falls with data at every point and has not flattened at 165 episodes. A log-log fit through the two end points gives an exponent of about -0.34 (V-CO) and -0.30 (V-NO). EXTRAPOLATION from three points: under that exponent, halving the error from 0.153 would need roughly 7-8x more episodes (about 1,200), and the fit is not evidence the trend continues. At 10 and 40 episodes the video loss did not help; it was worse than action-only at 10 episodes (gap larger than the pooled std). Both models are small and the encoder is random, so this says little about large pretrained models.
 
 A model-size curve was not run (not enough value at this scale; listed as untested).
 

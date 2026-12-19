@@ -47,6 +47,7 @@ def main() -> None:
     no_act = [r["action_mse_direct"] for r in results["V-NO"]["runs"]]
     print("claim A (action MSE, gap = NO - CO):", claim_a_rule(co_act, no_act))
     print("claim A (latent MSE, gap = NO - CO):", claim_a_rule(co_lat, no_lat))
+    print("note: fixture is synthetic; claim A/B lines here are not results (real runs: scripts/run_experiments.py)")
     print(f"elapsed {time.time() - t0:.1f}s")
     co = m["V-CO"]
     print(f"claim B (reported, not asserted): selected {co['action_mse_selected']:.4f} "
